@@ -5,6 +5,7 @@
 export { initDb, getDb } from './schema';
 export { getSettings, updateLastScanAt, updateSettings } from './settings';
 export type { Settings } from './settings';
+export type { ShotHashRow } from './shots';
 export {
   upsertShot,
   getAllShots,
@@ -14,4 +15,8 @@ export {
   shotExistsByAssetId,
   deleteShotById,
   deleteAllShots,
+  getShotHashRows,
+  updateShotHash,
+  updateShotFileSize,
+  updateShotDuplicate,
 } from './shots';

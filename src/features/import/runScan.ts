@@ -17,6 +17,8 @@ export interface ImportedShotRow {
   takenAt: string;
   ingestedAt: string;
   thumbPath: string;
+  /** 64-bit dHash (16 hex chars), or '' if hashing failed (retried by the backfill). */
+  dHash?: string;
 }
 
 export interface ScanDeps {
@@ -25,6 +27,10 @@ export interface ScanDeps {
   scan(lastScanAt: string | null, limit: number): Promise<MediaAsset[]>;
   exists(assetId: string): Promise<boolean>;
   makeThumbnail(asset: MediaAsset): Promise<string>;
+  /** dHash of the freshly made thumbnail. Optional; failures never fail the import. */
+  hash?(thumbPath: string): Promise<string>;
+  /** Original file size in bytes. Optional; failures store 0 (backfilled later). */
+  fileSize?(asset: MediaAsset): Promise<number>;
   upsert(row: ImportedShotRow): Promise<void>;
   now(): Date;
   /** Called after every batch so the UI can refresh. */
@@ -43,18 +49,33 @@ export interface ScanResult extends ScanProgress {
 }
 
 /** Build the row we store for a newly imported asset. */
-export function rowForAsset(asset: MediaAsset, thumbPath: string, now: Date): ImportedShotRow {
+export function rowForAsset(
+  asset: MediaAsset,
+  thumbPath: string,
+  now: Date,
+  extras: { dHash?: string; fileSize?: number } = {}
+): ImportedShotRow {
   return {
     id: shotIdForAsset(asset.id),
     assetId: asset.id,
     fileName: asset.filename,
-    fileSize: 0, // not exposed by expo-media-library assets; filled later if needed
+    fileSize: extras.fileSize ?? 0,
     width: asset.width,
     height: asset.height,
     takenAt: new Date(asset.creationTime).toISOString(),
     ingestedAt: now.toISOString(),
     thumbPath,
+    dHash: extras.dHash ?? '',
   };
+}
+
+/** Run an optional enrichment step; any failure or missing step yields the fallback. */
+async function settle<T>(fn: () => Promise<T> | undefined, fallback: T): Promise<T> {
+  try {
+    return (await fn()) ?? fallback;
+  } catch {
+    return fallback;
+  }
 }
 
 /**
@@ -84,7 +105,9 @@ export async function runScan(
           continue;
         }
         const thumbPath = await deps.makeThumbnail(asset);
-        await deps.upsert(rowForAsset(asset, thumbPath, deps.now()));
+        const dHash = await settle(() => deps.hash?.(thumbPath), '');
+        const fileSize = await settle(() => deps.fileSize?.(asset), 0);
+        await deps.upsert(rowForAsset(asset, thumbPath, deps.now(), { dHash, fileSize }));
         progress.imported++;
       } catch {
         progress.failed++;

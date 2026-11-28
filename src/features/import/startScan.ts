@@ -6,14 +6,35 @@
  *
  * Privacy: images are read and thumbnailed on device only.
  */
+import * as MediaLibrary from 'expo-media-library/legacy';
+import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
 
-import { getSettings, initDb, shotExistsByAssetId, updateLastScanAt, upsertShot } from '@/src/db';
+import {
+  getSettings,
+  getShotHashRows,
+  initDb,
+  shotExistsByAssetId,
+  updateLastScanAt,
+  updateShotDuplicate,
+  updateShotFileSize,
+  updateShotHash,
+  upsertShot,
+} from '@/src/db';
+
+import { backfillAndMarkDuplicates } from './dedupe';
 
 import { scanScreenshots } from './mediaLibrary';
 import { runScan, type ScanResult } from './runScan';
 import { getScanState, setScanState } from './scanEvents';
-import { createThumbnail } from './thumbnail';
+import { computeDHash, createThumbnail, thumbUri } from './thumbnail';
+
+/** Original file size in bytes (0 if the OS will not let us read it). */
+async function fileSizeForAsset(assetId: string): Promise<number> {
+  const info = await MediaLibrary.getAssetInfoAsync(assetId);
+  if (!info.localUri) return 0;
+  return new File(info.localUri).size ?? 0;
+}
 
 export type ScanOptions = {
   /** If true, run a full rescan; otherwise import only assets newer than lastScanAt. */
@@ -43,6 +64,8 @@ export function runScanOnce(options?: ScanOptions): Promise<ScanResult | null> {
           scan: scanScreenshots,
           exists: shotExistsByAssetId,
           makeThumbnail: (asset) => createThumbnail(asset.id, asset.uri),
+          hash: (thumbPath) => computeDHash(thumbUri(thumbPath)),
+          fileSize: (asset) => fileSizeForAsset(asset.id),
           upsert: (row) =>
             upsertShot({
               ...row,
@@ -61,6 +84,20 @@ export function runScanOnce(options?: ScanOptions): Promise<ScanResult | null> {
         },
         { full: options?.full }
       );
+      // Hash older shots, fill sizes, mark near-duplicates (never throws).
+      try {
+        await backfillAndMarkDuplicates({
+          listRows: getShotHashRows,
+          computeHash: (thumbPath) => computeDHash(thumbUri(thumbPath)),
+          saveHash: updateShotHash,
+          fileSizeFor: fileSizeForAsset,
+          saveFileSize: updateShotFileSize,
+          saveMark: updateShotDuplicate,
+          isCancelled: () => cancelled,
+        });
+      } catch {
+        // Duplicate marking is best-effort; the import itself already succeeded.
+      }
       return result;
     } catch (e) {
       setScanState({ lastError: e instanceof Error ? e.message : String(e) });

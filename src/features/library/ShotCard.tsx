@@ -45,7 +45,7 @@ function StatusBadge({ status }: { status: Shot['status'] }) {
 
 // ─── Category badge ───────────────────────────────────────────────────────────
 
-function CategoryBadge({ category }: { category: Category | undefined }) {
+export function CategoryBadge({ category }: { category: Category | undefined }) {
   if (!category) return null;
   const palette = CATEGORY_COLORS[category];
   return (
@@ -73,7 +73,7 @@ export function ShotCard({ shot, onPress }: ShotCardProps) {
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed, isBuried && styles.cardBuried]}
       onPress={() => onPress?.(shot)}
       accessibilityRole="button"
-      accessibilityLabel={`${displayTitle}, ${shot.category ?? 'uncategorised'}, ${shot.status}`}
+      accessibilityLabel={`${displayTitle}, ${shot.category ?? 'uncategorised'}, ${shot.status}${shot.isDuplicate ? ', duplicate' : ''}`}
     >
       {/* Thumbnail */}
       <View style={styles.thumbWrap}>
@@ -87,6 +87,13 @@ export function ShotCard({ shot, onPress }: ShotCardProps) {
         <View style={styles.statusOverlay}>
           <StatusBadge status={shot.status} />
         </View>
+        {shot.isDuplicate ? (
+          <View style={styles.dupBadge}>
+            <ThemedText type="caption" style={styles.dupText}>
+              ⧉ Duplicate
+            </ThemedText>
+          </View>
+        ) : null}
       </View>
 
       {/* Info section */}
@@ -147,6 +154,21 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: spacing.xs,
     right: spacing.xs,
+  },
+  dupBadge: {
+    position: 'absolute',
+    bottom: spacing.xs,
+    left: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: radii.pill,
+    backgroundColor: 'rgba(12, 13, 16, 0.8)',
+    borderWidth: 1,
+    borderColor: colors.warning,
+  },
+  dupText: {
+    ...typography.caption,
+    color: colors.warning,
   },
   statusBadge: {
     paddingHorizontal: spacing.sm,

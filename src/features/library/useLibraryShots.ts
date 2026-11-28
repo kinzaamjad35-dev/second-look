@@ -1,12 +1,14 @@
 /**
  * Library data source: real imported screenshots from SQLite (refreshed as the
  * scan imports batches), or the bundled demo shots in Demo mode / on web.
- * Task 8 adds grouping by category on top of this.
+ * Grouping lives in grouping.ts. Stored thumbnail paths are resolved against
+ * the current document directory here.
  */
 import { useEffect, useState } from 'react';
 
 import { getAllShots } from '@/src/db';
 import { useScanState } from '@/src/features/import/useScanState';
+import { thumbUri } from '@/src/features/import/thumbnail';
 
 import { DEMO_SHOTS } from './demoShots';
 import type { Shot } from './types';
@@ -22,7 +24,11 @@ export function useLibraryShots(isDemo: boolean): { shots: Shot[]; loaded: boole
     getAllShots()
       .then((rows) => {
         if (!active) return;
-        setShots(rows.filter((s) => s.status !== 'buried'));
+        setShots(
+          rows
+            .filter((s) => s.status !== 'buried')
+            .map((s) => ({ ...s, thumbPath: thumbUri(s.thumbPath) }))
+        );
         setLoaded(true);
       })
       .catch(() => {

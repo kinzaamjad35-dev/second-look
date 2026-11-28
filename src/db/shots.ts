@@ -218,3 +218,60 @@ export async function deleteAllShots(): Promise<void> {
   const db = await getDb();
   await db.execAsync('DELETE FROM shots; DELETE FROM shots_fts;');
 }
+
+/** Row subset used by the duplicate / backfill pass. */
+export interface ShotHashRow {
+  id: string;
+  assetId: string | null;
+  takenAt: string;
+  thumbPath: string;
+  dHash: string;
+  fileSize: number;
+  isDuplicate: boolean;
+  duplicateOf: string[];
+}
+
+export async function getShotHashRows(): Promise<ShotHashRow[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{
+    id: string;
+    assetId: string | null;
+    takenAt: string;
+    thumbPath: string;
+    dHash: string;
+    fileSize: number;
+    isDuplicate: number;
+    duplicateOf: string | null;
+  }>(
+    'SELECT id, assetId, takenAt, thumbPath, dHash, fileSize, isDuplicate, duplicateOf FROM shots'
+  );
+  return rows.map((r) => ({
+    ...r,
+    isDuplicate: r.isDuplicate === 1,
+    duplicateOf: r.duplicateOf ? (JSON.parse(r.duplicateOf) as string[]) : [],
+  }));
+}
+
+export async function updateShotHash(id: string, dHash: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('UPDATE shots SET dHash = ? WHERE id = ?', dHash, id);
+}
+
+export async function updateShotFileSize(id: string, fileSize: number): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('UPDATE shots SET fileSize = ? WHERE id = ?', fileSize, id);
+}
+
+export async function updateShotDuplicate(
+  id: string,
+  isDuplicate: boolean,
+  duplicateOf: string[]
+): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    'UPDATE shots SET isDuplicate = ?, duplicateOf = ? WHERE id = ?',
+    isDuplicate ? 1 : 0,
+    isDuplicate ? JSON.stringify(duplicateOf) : null,
+    id
+  );
+}

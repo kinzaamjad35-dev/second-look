@@ -1,28 +1,54 @@
-import { useLocalSearchParams } from 'expo-router';
-import { FlatList, ListRenderItem, Platform, RefreshControl, StyleSheet, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
+import {
+  FlatList,
+  ListRenderItem,
+  Platform,
+  Pressable,
+  RefreshControl,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/src/components/ThemedText';
 import { ShotCard } from '@/src/features/library/ShotCard';
 import { runScanOnce } from '@/src/features/import';
 import { useScanState } from '@/src/features/import/useScanState';
-import type { Shot } from '@/src/features/library/types';
+import {
+  groupShots,
+  hasAnyCategory,
+  toListItems,
+  type GroupMode,
+  type LibraryListItem,
+} from '@/src/features/library/grouping';
 import { useLibraryShots } from '@/src/features/library/useLibraryShots';
 import { useGate } from '@/src/features/privacy/useGate';
-import { colors, labels, layout, spacing } from '@/src/theme/tokens';
+import { colors, labels, layout, radii, spacing } from '@/src/theme/tokens';
 
 // Column width drives item width — keep it in sync with ShotCard's CARD_WIDTH.
 const NUM_COLUMNS = layout.gridColumns; // 2
 const GAP = layout.gridGap; // 12
 
+const MODES: Array<{ key: GroupMode; label: string }> = [
+  { key: 'category', label: 'By category' },
+  { key: 'date', label: 'By date' },
+];
+
 function ListHeader({
   count,
   isDemo,
   scanning,
+  mode,
+  onModeChange,
+  unsortedHint,
 }: {
   count: number;
   isDemo: boolean;
   scanning: boolean;
+  mode: GroupMode;
+  onModeChange: (mode: GroupMode) => void;
+  unsortedHint: boolean;
 }) {
   const meta = isDemo
     ? `${count} shots · demo`
@@ -37,6 +63,32 @@ function ListHeader({
       <ThemedText type="caption" style={styles.headerMeta}>
         {meta}
       </ThemedText>
+      {count > 0 ? (
+        <View style={styles.modeRow} accessibilityRole="tablist">
+          {MODES.map((m) => {
+            const active = m.key === mode;
+            return (
+              <Pressable
+                key={m.key}
+                onPress={() => onModeChange(m.key)}
+                style={[styles.modeChip, active && styles.modeChipActive]}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                accessibilityLabel={m.label}
+              >
+                <ThemedText type="caption" style={active ? styles.modeTextActive : styles.modeText}>
+                  {m.label}
+                </ThemedText>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+      {unsortedHint && mode === 'category' ? (
+        <ThemedText type="caption" style={styles.hint}>
+          Smart sorting will file these into deals, events, places and more.
+        </ThemedText>
+      ) : null}
     </View>
   );
 }
@@ -56,13 +108,7 @@ function EmptyState({ scanning }: { scanning: boolean }) {
   );
 }
 
-const renderItem: ListRenderItem<Shot> = ({ item, index }) => (
-  <View style={[styles.itemWrap, index % NUM_COLUMNS === 0 ? styles.itemFirst : null]}>
-    <ShotCard shot={item} />
-  </View>
-);
-
-const keyExtractor = (item: Shot) => item.id;
+const keyExtractor = (item: LibraryListItem) => item.key;
 
 /**
  * Library screen. Real imported screenshots (task 5) when photo access is
@@ -72,24 +118,65 @@ export default function LibraryScreen() {
   const gate = useGate();
   const params = useLocalSearchParams<{ demo?: string }>();
   const isDemo = Platform.OS === 'web' || params.demo === '1' || gate.route !== 'library';
+  const router = useRouter();
   const { shots } = useLibraryShots(isDemo);
   const scan = useScanState();
   const scanning = !isDemo && scan.running;
+
+  // Default to "By category" once something is categorised, else "By date".
+  const [chosenMode, setChosenMode] = useState<GroupMode | null>(null);
+  const categorised = hasAnyCategory(shots);
+  const mode: GroupMode = chosenMode ?? (categorised ? 'category' : 'date');
+
+  const items = useMemo(() => toListItems(groupShots(shots, mode), NUM_COLUMNS), [shots, mode]);
+
+  const renderItem: ListRenderItem<LibraryListItem> = ({ item }) => {
+    if (item.type === 'header') {
+      return (
+        <View style={styles.sectionHeader}>
+          <ThemedText type="label" style={styles.sectionTitle}>
+            {item.title}
+          </ThemedText>
+          <ThemedText type="caption" style={styles.sectionCount}>
+            {item.count}
+          </ThemedText>
+        </View>
+      );
+    }
+    return (
+      <View style={styles.row}>
+        {item.shots.map((shot) => (
+          <View key={shot.id} style={styles.itemWrap}>
+            <ShotCard
+              shot={shot}
+              onPress={(s) => router.push({ pathname: '/shot/[id]', params: { id: s.id } })}
+            />
+          </View>
+        ))}
+        {item.shots.length < NUM_COLUMNS ? <View style={styles.itemWrap} /> : null}
+      </View>
+    );
+  };
 
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <FlatList
-          data={shots}
+          data={items}
           keyExtractor={keyExtractor}
           renderItem={renderItem}
-          numColumns={NUM_COLUMNS}
           ListHeaderComponent={
-            <ListHeader count={shots.length} isDemo={isDemo} scanning={scanning} />
+            <ListHeader
+              count={shots.length}
+              isDemo={isDemo}
+              scanning={scanning}
+              mode={mode}
+              onModeChange={setChosenMode}
+              unsortedHint={!categorised}
+            />
           }
           ListEmptyComponent={<EmptyState scanning={scanning} />}
           contentContainerStyle={styles.listContent}
-          columnWrapperStyle={styles.row}
           refreshControl={
             <RefreshControl
               refreshing={false}
@@ -120,8 +207,52 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xxl,
   },
   row: {
+    flexDirection: 'row',
     gap: GAP,
     marginBottom: GAP,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xs,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
+  },
+  sectionTitle: {
+    color: colors.stone,
+    letterSpacing: 0.5,
+  },
+  sectionCount: {
+    color: colors.junk,
+  },
+  modeRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
+  modeChip: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  modeChipActive: {
+    borderColor: colors.accent,
+    backgroundColor: colors.surfaceRaised,
+  },
+  modeText: {
+    color: colors.textMuted,
+  },
+  modeTextActive: {
+    color: colors.accent,
+    fontWeight: '600',
+  },
+  hint: {
+    color: colors.junk,
+    marginTop: spacing.sm,
   },
   itemWrap: {
     flex: 1,
