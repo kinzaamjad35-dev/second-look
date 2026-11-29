@@ -14,4 +14,4 @@ Resurrecting the "read it later" app for screenshots: AI works out why you saved
 - Grid of shot cards from bundled demo data; thumbnail, title/reason placeholder, status badge.
 
 ## Tech
-Expo SDK 54 · Expo Router · TypeScript strict · Expo Go compatible · SQLite · Gemini (server-side only)
+Expo SDK 58 · Expo Router · TypeScript strict · Expo Go compatible · SQLite · Gemini (server-side only)
