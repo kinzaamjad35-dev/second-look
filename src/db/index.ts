@@ -19,4 +19,5 @@ export {
   updateShotHash,
   updateShotFileSize,
   updateShotDuplicate,
+  applyShotPatch,
 } from './shots';

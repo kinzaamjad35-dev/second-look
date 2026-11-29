@@ -275,3 +275,68 @@ export async function updateShotDuplicate(
     id
   );
 }
+
+/** Columns stored as JSON text. */
+const JSON_COLUMNS = new Set([
+  'dates',
+  'prices',
+  'urls',
+  'phones',
+  'duplicateOf',
+  'aiPrice',
+  'place',
+  'notificationIds',
+]);
+/** Boolean columns (stored 0/1). */
+const BOOL_COLUMNS = new Set(['isOtp', 'isDuplicate']);
+const PATCHABLE = [
+  'ocrStatus',
+  'ocrText',
+  'isOtp',
+  'otpValue',
+  'dates',
+  'expiresAt',
+  'prices',
+  'urls',
+  'phones',
+  'isDuplicate',
+  'duplicateOf',
+  'category',
+  'title',
+  'reason',
+  'aiPrice',
+  'place',
+  'confidence',
+  'classifyStatus',
+  'status',
+  'notificationIds',
+] as const;
+
+/**
+ * Update any subset of a shot's classification/status fields.
+ * Keys with an `undefined` value are written as NULL (or the column default for
+ * JSON arrays), so a patch can clear a field. Unknown keys are ignored.
+ */
+export async function applyShotPatch(id: string, patch: Partial<Shot>): Promise<void> {
+  const sets: string[] = [];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- heterogeneous SQL params
+  const values: any[] = [];
+  for (const key of PATCHABLE) {
+    if (!(key in patch)) continue;
+    const v = (patch as Record<string, unknown>)[key];
+    sets.push(`${key} = ?`);
+    if (BOOL_COLUMNS.has(key)) values.push(v ? 1 : 0);
+    else if (JSON_COLUMNS.has(key)) {
+      const isArrayCol =
+        key === 'dates' ||
+        key === 'prices' ||
+        key === 'urls' ||
+        key === 'phones' ||
+        key === 'notificationIds';
+      values.push(v === undefined || v === null ? (isArrayCol ? '[]' : null) : JSON.stringify(v));
+    } else values.push(v === undefined ? null : v);
+  }
+  if (sets.length === 0) return;
+  const db = await getDb();
+  await db.runAsync(`UPDATE shots SET ${sets.join(', ')} WHERE id = ?`, [...values, id]);
+}

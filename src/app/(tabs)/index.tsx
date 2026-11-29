@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
@@ -42,6 +43,7 @@ function ListHeader({
   mode,
   onModeChange,
   unsortedHint,
+  onOpenSettings,
 }: {
   count: number;
   isDemo: boolean;
@@ -49,6 +51,7 @@ function ListHeader({
   mode: GroupMode;
   onModeChange: (mode: GroupMode) => void;
   unsortedHint: boolean;
+  onOpenSettings: () => void;
 }) {
   const meta = isDemo
     ? `${count} shots · demo`
@@ -57,9 +60,19 @@ function ListHeader({
       : `${count} shots`;
   return (
     <View style={styles.header}>
-      <ThemedText type="heading" style={styles.headerTitle}>
-        {labels.library}
-      </ThemedText>
+      <View style={styles.titleRow}>
+        <ThemedText type="heading" style={styles.headerTitle}>
+          {labels.library}
+        </ThemedText>
+        <Pressable
+          onPress={onOpenSettings}
+          accessibilityRole="button"
+          accessibilityLabel="Settings"
+          hitSlop={12}
+        >
+          <Ionicons name="settings-outline" size={24} color={colors.textMuted} />
+        </Pressable>
+      </View>
       <ThemedText type="caption" style={styles.headerMeta}>
         {meta}
       </ThemedText>
@@ -86,7 +99,7 @@ function ListHeader({
       ) : null}
       {unsortedHint && mode === 'category' ? (
         <ThemedText type="caption" style={styles.hint}>
-          Smart sorting will file these into deals, events, places and more.
+          Turn on Smart sorting (gear icon) to file these into deals, events, places and more.
         </ThemedText>
       ) : null}
     </View>
@@ -173,6 +186,7 @@ export default function LibraryScreen() {
               mode={mode}
               onModeChange={setChosenMode}
               unsortedHint={!categorised}
+              onOpenSettings={() => router.push('/settings')}
             />
           }
           ListEmptyComponent={<EmptyState scanning={scanning} />}
@@ -264,6 +278,11 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.xs,
     marginBottom: spacing.sm,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   headerTitle: {
     color: colors.text,

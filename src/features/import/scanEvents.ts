@@ -7,6 +7,8 @@ export interface ScanState {
   imported: number;
   failed: number;
   lastError?: string;
+  /** Smart sorting status for the Settings screen (see classify/smartSorting.ts). */
+  smartStatus?: string;
   /** Bumps every time new rows may be in SQLite. */
   version: number;
 }

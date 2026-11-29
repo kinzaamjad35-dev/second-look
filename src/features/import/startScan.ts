@@ -22,6 +22,8 @@ import {
   upsertShot,
 } from '@/src/db';
 
+import { runSmartSortingOnce } from '@/src/features/classify/smartSorting';
+
 import { backfillAndMarkDuplicates } from './dedupe';
 
 import { scanScreenshots } from './mediaLibrary';
@@ -98,6 +100,8 @@ export function runScanOnce(options?: ScanOptions): Promise<ScanResult | null> {
       } catch {
         // Duplicate marking is best-effort; the import itself already succeeded.
       }
+      // Opt-in AI sorting (no-op unless the user enabled it and the API is configured).
+      await runSmartSortingOnce();
       return result;
     } catch (e) {
       setScanState({ lastError: e instanceof Error ? e.message : String(e) });
