@@ -24,7 +24,7 @@ Ordered MVP-first: a runnable Expo Go app exists after tasks 1–3; the web Demo
 
 ## Phase 4 — Smart sorting (opt-in)
 
-- [ ] 12. **`/api/classify` Vercel function**: Zod validation, GEMINI_API_KEY server-env only, Gemini vision + JSON response schema, batch ≤ 4, no storage/logging; 400/413/429/500 handling. **Deploy the API to Vercel in this task.**
+- [-] 12. **`/api/classify` Vercel function**: Zod validation, GEMINI_API_KEY server-env only, Gemini vision + JSON response schema, batch ≤ 4, no storage/logging; 400/413/429/500 handling. **Deploy the API to Vercel in this task.** *(Code + tests done outside Kiro; the Vercel deploy still needs Kinza's Vercel login and GEMINI_API_KEY.)*
 - [ ] 13. **Client: Smart sorting opt-in + privacy notice** (FR-4.1): default OFF, plain notice, settings toggle; downscale ≤1024px q0.6; batch ≤ 4 of pending non-OTP/non-dup shots.
 - [ ] 14. **Merge + redact pipeline** (FR-4.4–4.5): redact ocrText before save; rules override AI for OTP/duplicates; OTP items → junk and never re-sent; API-failure fallback to rules-only. Property tests for merge.
 - [ ] 15. **Deploy Expo web build to Vercel** as the live URL (task moved up so the public link exists early); web defaults to Demo mode with the auto-import note.
