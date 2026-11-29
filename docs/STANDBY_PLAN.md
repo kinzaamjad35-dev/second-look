@@ -6,7 +6,63 @@ Ready-to-run plan for the moment Kiroween credits arrive.
 
 App: Expo SDK **58** (matches Expo Go on the iPhone; do not downgrade to 54). Repo: `~/Desktop/second-look`. Public GitHub already exists: https://github.com/kinzaamjad35-dev/second-look (MIT). `/.kiro` is not gitignored.
 
-As of 26 Nov 2026 evening PKT: tasks **1–4 done**, task **5** (scan + auto-import) was being built by a helper. Permission screen was built in task 4 but was **not wired to first launch** — confirm this in Step 0.
+As of 29 Nov 2026 PKT: tasks **1–6, 8–10, 13, 14, 16, 17** done and task **12** coded (not deployed); see the status block below. The old text of Steps 0-13 is kept for the Kiro prompts.
+
+## STATUS and REVISED PLAN (updated Sun 29 Nov 2026, PKT)
+
+**New target: every feature finished by Wed 2 Dec; video, write-up and submission on Thu 3 Dec** (hard deadline Sat 5 Dec 3:00 AM PKT, so 3 Dec still leaves a full day of buffer).
+
+### Done so far (outside Kiro, because the Kiro Free credits ran out; each one is logged in `docs/KIRO_USAGE_LOG.md`)
+
+| Tasks | What | Commit |
+|---|---|---|
+| 6 + 8 | dHash duplicates, grouped Library (by category / by date), screenshot detail screen | 9482598 |
+| 9 + 10 | Rules engine (OTP, dates, prices, URLs, phones) + redactor, property tests | 002b23b |
+| 12 | `/api/classify` Vercel function code + tests. **Not deployed** (needs Vercel login + `GEMINI_API_KEY`) | b5d37fb |
+| 13 + 14 | Smart sorting opt-in client, privacy notice, Settings toggle, merge + redact pipeline | 487dfa8 |
+| 16 + 17 | Rising soon view, local reminders + 09:00 nudge, reminder settings | 118e50f |
+
+Everything above is skipped in the steps below (their old prompts stay in this file only for reference: **do not run Steps 1, 2, 5, 6 in Kiro**).
+
+### What is LEFT FOR KIRO (on purpose, so the write-up shows real Kiro use)
+
+Do these **in Kiro**, in this order. Nothing here has been started outside Kiro.
+
+| Order | Kiro session | Spec tasks | Prompt |
+|---|---|---|---|
+| K1 | **Kiro-depth boosters**: steering (`theme.md`, updated `tech.md`), a new hook, MCP config, a small Power | none (Kiro features) | Step 3 |
+| K2 | **Deploy the API** (code already exists) and verify it | rest of 12 | Step 4 (deploy-only prompt) |
+| K3 | **Search + Ask** | 11 + 19 | Step 7 |
+| K4 | **One-tap actions + Buried** | 18 + 20 | Step 8 |
+| K5 | **Halloween design polish** + light accessibility | 24 (light) | Step 10 |
+| K6 | **Device smoke + property-test sweep** | 26 + 27 | Step 12 |
+
+That is 6 Kiro sessions: enough for specs, steering, hooks, MCP, a Power, property-based tests and an honest IDE story. If credits stay thin, K1 (boosters) and K3 or K4 come first.
+
+### Assistant does outside Kiro (non-Kiro, logged) on Mon 30 Nov while Kiro is locked
+
+- Task **23** Demo mode (about 30 bundled sample shots) and the task **15** web build config (`vercel.json` is already added). The live URL itself needs Kinza's Vercel login.
+- Tasks **21 + 22** (Settings data tools + Export) only if there is time; they are on the cut list.
+- Drafts: README, `docs/KIRO_WRITEUP.md` skeleton, video script, social/blog drafts. Bug fixes from Kinza's phone testing.
+- Fallback: if Kiro credits are still not usable by **Wed 2 Dec 12:00 PM PKT**, the assistant finishes K3-K6 outside Kiro (logged honestly) so the app is feature-complete by the end of 2 Dec. The write-up then says exactly which tasks were Kiro-built and which were not (see `docs/SUBMISSION_CHECKLIST.md`).
+
+### Revised schedule (PKT, UTC+5)
+
+| Day | Kinza | Assistant | Kiro |
+|---|---|---|---|
+| **Sun 29 Nov** (today) | Phone check (below). Create a Vercel account and a Gemini API key; put the key **only** in the Vercel dashboard, never in chat or the repo. Collect about 30 non-private screenshots. Set up a YouTube channel. | Done: tasks 6-17 (see table). Compliance checklist written. | Locked (Free quota used up until 1 Dec). |
+| **Mon 30 Nov** | Watch for the Devpost ID-check email (Didit); name must match the ID. Send the safe sample screenshots. | Demo mode (23), web build config, drafts, bug fixes, optional 21+22. | Locked. |
+| **Tue 1 Dec** (Free resets about 5:00 AM PKT) | Redeem credits if they arrived (**request deadline is Tue 1 Dec 12:00 PM PT = Wed 2 Dec 1:00 AM PKT; already requested**). Click through K1 then K2 then K3. | Tests + git checkpoint after each session; deploy help. | **K1, K2, K3** |
+| **Wed 2 Dec** | **K4, K5, K6.** Phone check after each. Feature freeze at the end of the day. | Final web deploy, README, write-up draft. | **K4, K5, K6** |
+| **Thu 3 Dec** | Record the < 3 min iPhone video, upload to YouTube (public), review write-up, submit on Devpost, publish social post (hashtag first) and blog post. | Submission pack: Devpost fields, checks from `docs/SUBMISSION_CHECKLIST.md`. | none |
+| Fri 4 Dec - Sat 5 Dec 3:00 AM PKT | Emergency fixes only. | | |
+
+### Phone check for what is new (Expo Go, reload the app)
+
+1. **Library**: tap the gear icon (top right) to open **Settings**. Turn on **Sort with AI**: you should see the privacy notice. (It stays idle, "server is not set up yet", until the API is deployed. That is expected.)
+2. **Settings > Remind me**: switch it on; iOS asks for notification permission. Pick 6 / 12 / 24 / 48 h.
+3. **Rising soon** tab: on a real library it is empty until Smart sorting has found dates (so it shows "All quiet"). Use **Try demo** to see items with "Ends tomorrow" / "Happens in 3 days" labels.
+4. **Library**: "By category / By date" buttons, "Duplicate" badges, tap a card for the detail screen.
 
 ---
 
@@ -22,7 +78,7 @@ As of 26 Nov 2026 evening PKT: tasks **1–4 done**, task **5** (scan + auto-imp
 
 ---
 
-## New order at a glance
+## New order at a glance (original plan; see the status block above for what is already done)
 
 | Step | Spec tasks | What you get | Kiro action |
 |------|------------|--------------|-------------|
@@ -87,6 +143,8 @@ Also before Step 4: create a Gemini API key in Google AI Studio, and a Vercel ac
 
 ### Step 1 — dHash + Library from SQLite (tasks 6 + 8)
 
+> **DONE outside Kiro (commit 9482598). Do not run. Reference only.**
+
 ```
 Implement tasks 6 and 8 of .kiro/specs/second-look/tasks.md together. Follow design.md and the existing steering files. Expo SDK 58, managed workflow, Expo Go only — no custom native modules.
 
@@ -102,6 +160,8 @@ Implement tasks 6 and 8 of .kiro/specs/second-look/tasks.md together. Follow des
 
 ### Step 2 — Rules + redactor (tasks 9 + 10)
 
+> **DONE outside Kiro (commit 002b23b). Do not run. Reference only.**
+
 ```
 Implement tasks 9 and 10 of .kiro/specs/second-look/tasks.md together. Pure TypeScript modules under src/features/rules and src/features/privacy, no React/Expo imports, following structure.md.
 
@@ -114,6 +174,8 @@ Implement tasks 9 and 10 of .kiro/specs/second-look/tasks.md together. Pure Type
 ---
 
 ### Step 3 — Kiro-depth boosters (do once, early)
+
+> **Kiro session K1. Do this in Kiro, not outside it** (it is the point of the exercise: steering, hooks, MCP, Power). Do it first on 1 Dec. Do not add a Power or MCP file by hand.
 
 This is for the Technological Implementation score. One session. Details of what to log are in the booster section below.
 
@@ -133,19 +195,21 @@ After this step, Kinza should: Powers panel → Add Custom Power → import the 
 
 ---
 
-### Step 4 — `/api/classify` + deploy the API (task 12)
+### Step 4 — Deploy the API (rest of task 12) — Kiro session K2
 
-Click **Start task 12** if the checkbox text still matches design.md §3. Otherwise paste:
+The function code and unit tests already exist (`api/classify.ts`, `api/_lib/classify.ts`, commit b5d37fb; written outside Kiro). What is left, and what Kiro should do:
 
 ```
-Click-through / implement task 12: Vercel serverless function POST /api/classify exactly as design.md §3. Zod validation, GEMINI_API_KEY from server env only, Gemini vision (gemini-2.5-flash-lite or gemini-3.1-flash-lite) with the JSON response schema, batch ≤ 4, no storage or body logging, 400/413/429/500 handling as specified. Deploy the API to Vercel in this task. Never put the key in /app, /src, or EXPO_PUBLIC_*. Expo SDK 58 client must not call this until task 13. Append a KIRO_USAGE_LOG line, including how Kiro (and any Power/MCP) helped with the deploy.
+Task 12 is half done: api/classify.ts and api/_lib/classify.ts already implement POST /api/classify as in design.md §3 (Zod validation, batch ≤ 4 JPEGs, 400/413/429/500, malformed items dropped, key from process.env.GEMINI_API_KEY only) with tests in api/__tests__. Review that code against design.md §3 and fix anything that does not match. Then deploy to Vercel (vercel.json exists): the API plus the Expo web export in one project. Guide me through setting GEMINI_API_KEY in the Vercel dashboard (never in the repo, never EXPO_PUBLIC_*), then smoke-test POST /api/classify with one small JPEG and report the status codes. Set EXPO_PUBLIC_API_URL (public URL only) for the app. Tick task 12 in tasks.md and append a KIRO_USAGE_LOG line, including how Kiro (and any Power/MCP) helped.
 ```
 
-Kinza (or the assistant, with her OK) sets `GEMINI_API_KEY` in the Vercel project env.
+Needs from Kinza first: a Vercel account (log in with GitHub) and a Gemini API key from Google AI Studio. If the key is not ready, skip this session; everything else works without it (Smart sorting just stays idle).
 
 ---
 
 ### Step 5 — Auto-sort by category (tasks 13 + 14) — video wow #1
+
+> **DONE outside Kiro (commit 487dfa8). Do not run. Reference only.** It stays idle until the API is deployed and `EXPO_PUBLIC_API_URL` is set (Step 4).
 
 ```
 Implement tasks 13 and 14 together (FR-4). Expo SDK 58, Expo Go only.
@@ -163,6 +227,8 @@ Phone check: enable Smart sorting on a few safe screenshots and watch categories
 
 ### Step 6 — Rising soon + reminders (tasks 16 + 17) — video wow #2
 
+> **DONE outside Kiro (commit 118e50f). Do not run. Reference only.**
+
 ```
 Implement tasks 16 and 17 together (FR-6, FR-7). Expo SDK 58, Expo Go only (expo-notifications is in Expo Go).
 
@@ -177,6 +243,8 @@ Phone check: create or use a shot that expires tomorrow; confirm it is on Rising
 ---
 
 ### Step 7 — Search + Ask (tasks 11 + 19) — video wow #3
+
+> **Note for Kiro (add to the prompt):** saved AI results are written with `applyShotPatch` (`src/db/shots.ts`), which does NOT update the `shots_fts` index. Search must reindex after a save (the FTS table is an external-content table). Use the redacted `ocrText` only. Shots are already grouped, so search results can reuse `ShotCard`.
 
 ```
 Implement tasks 11 and 19 together (FR-5, FR-8). Expo SDK 58, Expo Go only.
@@ -193,6 +261,8 @@ Phone check: search a word you know is in a shot; Ask a natural question and get
 
 ### Step 8 — Actions + Buried (tasks 18 + 20) — video wow #4
 
+> **Note for Kiro (add to the prompt):** after marking a shot done/buried (`updateShotStatus`) or deleting it, call `syncRemindersOnce()` from `src/features/notifications/native.ts` so its notifications are cancelled (the reconcile step and its property test already exist). The screenshot detail screen (`src/app/shot/[id].tsx`) has no action buttons yet: add them there. `fileSize` is now stored, so Buried can total real sizes.
+
 ```
 Implement tasks 18 and 20 together (FR-9, FR-10). Expo SDK 58, Expo Go only.
 
@@ -206,6 +276,8 @@ Phone check: Open in Maps on a place shot; open Buried; walk up to the confirm d
 ---
 
 ### Step 9 — Demo mode + first web deploy (tasks 23 + 15)
+
+> **Assistant does this outside Kiro on Mon 30 Nov** (see revised schedule). `relativeDemoShots()` already shifts demo dates into the future for Rising soon.
 
 ```
 Implement tasks 23 and 15 together (FR-12, NFR-2). Expo SDK 58.
@@ -236,6 +308,8 @@ Follow (or create) .kiro/steering/theme.md and NFR-3, with a slightly richer Hal
 ---
 
 ### Step 11 — Settings + Export (tasks 21 + 22) — cut if short
+
+> Settings now has Smart sorting and Reminders sections (`src/app/settings.tsx`). Only "Delete all my data" and Export remain. **Cut list item; assistant may do it outside Kiro on 30 Nov if time.**
 
 ```
 Implement tasks 21 and 22 (FR-10.3, FR-11) only if credits and time remain after Step 10. Expo SDK 58.
@@ -321,56 +395,9 @@ The write-up (`docs/KIRO_WRITEUP.md`) is filled from this log on 2 Dec — speci
 
 ---
 
-## Day-by-day schedule (PKT, UTC+5)
+## Day-by-day schedule
 
-Credits may arrive mid-plan. If they arrive late, skip down the cut list and protect 2–3 Dec for video + submit. If they arrive 27 Nov, follow this.
-
-### Fri 27 Nov — Foundation
-
-- Step 0 (permission + scan check).
-- Steps 1–3 (Library + dHash, rules + redactor, Kiro boosters).
-- Start Step 4 if there is time (API deploy needs the Gemini key + Vercel).
-- Gather Demo screenshots (non-private).
-- Assistant: tests + git checkpoint after each step.
-
-### Sat 28 Nov — Smart core
-
-- Finish Step 4. Steps 5–6: **auto-sort** and **Rising soon + reminders**.
-- Phone: categories appear; a soon-expiring item is on Rising soon; notification permission path works.
-- Goal by tonight: the first two video wow moments work on the device.
-
-### Sun 29 Nov — Ask, actions, Buried
-
-- Steps 7–8: Search + **Ask**, Maps/copy/calendar, **Buried**.
-- Phone: walk the video flow once, even if Demo mode and polish are still thin.
-
-### Mon 30 Nov — Live URL + look
-
-- Step 9: Demo mode + **first Vercel web URL** (put it in README).
-- Step 10: Halloween polish.
-- Step 11 only if credits and energy remain.
-- Draft the video script (below) and a shot list for the phone.
-
-### Tue 1 Dec — Harden, start submission work
-
-- Step 12: device smoke, `npm test`, airplane-mode check, README limitations.
-- Optional stretch only if the app is already demo-ready: EAS Android APK (S3).
-- Start filling `docs/KIRO_WRITEUP.md` from the usage log. Update README from `docs/README_SKELETON.md` (SDK 58, live URL, privacy, licence).
-- Walk the video script on the phone; fix only blockers.
-
-### Wed 2 Dec — Video, write-up, drafts
-
-- Step 13: final Vercel deploy if anything changed.
-- Record and edit the **demo video (< 3 min)** with real device footage; upload to YouTube (public or unlisted). No copyrighted music, no third-party trademarks.
-- Finish the Kiro write-up. Confirm `/.kiro` is in the public repo (specs, steering, hooks, settings, Power if added).
-- Draft Devpost fields, the social post, and the blog post (templates below). Do not submit or publish until Kinza reviews.
-
-### Thu 3 Dec — Submit (buffer until Sat 5 Dec, 3:00 AM PKT)
-
-- Final pass: phone + live URL + repo + video + write-up.
-- Submit on [Devpost](https://kiroween.devpost.com/) (Resurrection category). Paste every required field. Add bonus URLs if the posts are up.
-- Publish the **social post** (hashtag must be the first characters) and the **blog post** (must say it is part of Kiroween 2026), then add both URLs to the submission.
-- Stop. Use Fri 4 Dec only for an emergency fix; no new features.
+Superseded by the **revised schedule** at the top of this file (feature freeze Wed 2 Dec, submit Thu 3 Dec).
 
 ---
 
