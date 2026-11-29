@@ -157,7 +157,10 @@ export async function classifyBatch(
 ): Promise<ClassifyResponse> {
   const invalid = validateBatch(images);
   if (invalid) return invalid;
-  if (!apiKey) return err(500, 'Internal error'); // not configured; never echo details
+  if (!apiKey) {
+    console.error('GEMINI_API_KEY is not set');
+    return err(500, 'Internal error'); // not configured; never echo details
+  }
 
   try {
     const res = await fetchImpl(
@@ -169,13 +172,23 @@ export async function classifyBatch(
       }
     );
     if (res.status === 429) return err(429, 'Quota exceeded');
-    if (!res.ok) return err(500, 'Internal error');
+    if (!res.ok) {
+      // Log only Google's status and error message (never the key or request body).
+      let detail = '';
+      try {
+        const e = (await res.json()) as { error?: { status?: string; message?: string } };
+        detail = `${e.error?.status ?? ''} ${e.error?.message ?? ''}`.slice(0, 300);
+      } catch {}
+      console.error(`gemini upstream ${res.status} ${detail}`);
+      return err(500, 'Internal error');
+    }
     const data = (await res.json()) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
     };
     const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
     return { status: 200, body: { results: parseGeminiText(text, images.length) } };
-  } catch {
+  } catch (e) {
+    console.error('classify failed', e instanceof Error ? e.message : 'unknown');
     return err(500, 'Internal error');
   }
 }
