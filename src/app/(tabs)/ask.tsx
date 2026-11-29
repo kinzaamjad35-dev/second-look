@@ -6,7 +6,9 @@ export default function AskScreen() {
   return (
     <PlaceholderScreen
       title={labels.ask}
-      note={'Ask "where\'s that flight booking?" and Second Look will find it \u2014 coming in Phase 3.'}
+      note={
+        'Ask "where\'s that flight booking?" and Second Look will find it \u2014 coming in Phase 3.'
+      }
     />
   );
 }

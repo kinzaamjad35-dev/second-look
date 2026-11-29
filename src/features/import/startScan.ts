@@ -23,6 +23,7 @@ import {
 } from '@/src/db';
 
 import { runSmartSortingOnce } from '@/src/features/classify/smartSorting';
+import { syncRemindersOnce } from '@/src/features/notifications/native';
 
 import { backfillAndMarkDuplicates } from './dedupe';
 
@@ -102,6 +103,8 @@ export function runScanOnce(options?: ScanOptions): Promise<ScanResult | null> {
       }
       // Opt-in AI sorting (no-op unless the user enabled it and the API is configured).
       await runSmartSortingOnce();
+      // Keep reminders in step with the library (also cancels for done/buried).
+      await syncRemindersOnce();
       return result;
     } catch (e) {
       setScanState({ lastError: e instanceof Error ? e.message : String(e) });

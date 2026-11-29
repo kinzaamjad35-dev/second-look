@@ -12,3 +12,14 @@ describe('format', () => {
     expect(formatTakenAt('nope')).toBe('unknown date');
   });
 });
+
+import { relativeDemoShots } from '../demoShots';
+import { risingSoon } from '@/src/features/rules/rising';
+
+describe('relativeDemoShots', () => {
+  it('puts dated demo shots into the next 14 days so Rising soon is never empty', () => {
+    const now = new Date('2026-11-28T10:00:00');
+    const items = risingSoon(relativeDemoShots(now), now);
+    expect(items.length).toBeGreaterThanOrEqual(3);
+  });
+});

@@ -70,7 +70,11 @@ export function ShotCard({ shot, onPress }: ShotCardProps) {
 
   return (
     <Pressable
-      style={({ pressed }) => [styles.card, pressed && styles.cardPressed, isBuried && styles.cardBuried]}
+      style={({ pressed }) => [
+        styles.card,
+        pressed && styles.cardPressed,
+        isBuried && styles.cardBuried,
+      ]}
       onPress={() => onPress?.(shot)}
       accessibilityRole="button"
       accessibilityLabel={`${displayTitle}, ${shot.category ?? 'uncategorised'}, ${shot.status}${shot.isDuplicate ? ', duplicate' : ''}`}

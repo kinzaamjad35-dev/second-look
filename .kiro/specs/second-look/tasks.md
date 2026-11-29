@@ -31,8 +31,8 @@ Ordered MVP-first: a runnable Expo Go app exists after tasks 1–3; the web Demo
 
 ## Phase 5 — Rising soon, notifications, Ask, actions
 
-- [ ] 16. **"Rising soon" view** (FR-6): next-14-days items sorted by date; auto-expiry handling.
-- [ ] 17. **Local notifications** (FR-7): permission on first enable, 24h-adjustable event/expiry reminders, 09:00 daily nudge with summary-or-silent, cancel/update on done/bury/delete. Property test: done shots have no pending notification ids.
+- [x] 16. **"Rising soon" view** (FR-6): next-14-days items sorted by date; auto-expiry handling.
+- [x] 17. **Local notifications** (FR-7): permission on first enable, 24h-adjustable event/expiry reminders, 09:00 daily nudge with summary-or-silent, cancel/update on done/bury/delete. Property test: done shots have no pending notification ids.
 - [ ] 18. **One-tap actions** (FR-9): Maps deep link, copy redacted text, open link, calendar (expo-calendar native / .ics+VALARM web, with permission fallbacks), mark done, bury. .ics property test (parses; DTSTART before trigger).
 - [ ] 19. **"Ask Second Look"** (FR-8): typed question, local ranked search over redacted text, short answer, ambiguous→`/api/ask` redacted-text fallback (implement `/api/ask` too, same server rules).
 

@@ -257,3 +257,22 @@ export const DEMO_SHOTS: Shot[] = [
     notificationIds: [],
   },
 ];
+
+/**
+ * Demo shots with their dates moved into the near future (relative to `now`),
+ * so Demo mode always has something in "Rising soon" instead of stale 2025 dates.
+ * Shots with dates are spread over the next ~10 days; others are untouched.
+ */
+export function relativeDemoShots(now: Date): Shot[] {
+  let n = 0;
+  return DEMO_SHOTS.map((shot) => {
+    if (shot.dates.length === 0 && !shot.expiresAt) return shot;
+    const target = new Date(now.getTime() + (1 + ((n++ * 3) % 10)) * 24 * 60 * 60 * 1000);
+    target.setHours(18, 0, 0, 0);
+    return {
+      ...shot,
+      dates: shot.dates.length > 0 ? [target.toISOString()] : [],
+      expiresAt: shot.expiresAt ? target.toISOString() : undefined,
+    };
+  });
+}
