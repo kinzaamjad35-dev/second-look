@@ -150,7 +150,7 @@ describe('RETRY', () => {
       { type: 'RESULT', result: 'denied' },
       { type: 'RETRY' },
       { type: 'REQUEST' },
-      { type: 'RESULT', result: 'granted' },
+      { type: 'RESULT', result: 'granted' }
     );
     expect(final.status).toBe('granted');
   });
@@ -249,7 +249,7 @@ describe('ALBUM_CHECK', () => {
     for (const status of ['idle', 'requesting', 'granted', 'denied', 'demo'] as const) {
       const s = of(status);
       expect(
-        permissionReducer(s, { type: 'ALBUM_CHECK', screenshotsAlbumAvailable: false }),
+        permissionReducer(s, { type: 'ALBUM_CHECK', screenshotsAlbumAvailable: false })
       ).toEqual(s);
     }
   });
@@ -288,7 +288,7 @@ describe('full flows', () => {
       { type: 'REQUEST' },
       { type: 'RESULT', result: 'denied' },
       { type: 'OPEN_SETTINGS' },
-      { type: 'CHOOSE_DEMO' },
+      { type: 'CHOOSE_DEMO' }
     );
     expect(final.status).toBe('demo');
     expect(final.demoMode).toBe(true);
@@ -299,7 +299,7 @@ describe('full flows', () => {
       idle(),
       { type: 'REQUEST' },
       { type: 'RESULT', result: 'limited' },
-      { type: 'ALBUM_CHECK', screenshotsAlbumAvailable: false },
+      { type: 'ALBUM_CHECK', screenshotsAlbumAvailable: false }
     );
     expect(final.status).toBe('limited');
     expect(final.limitedNoAlbum).toBe(true);
@@ -311,7 +311,7 @@ describe('full flows', () => {
       idle(),
       { type: 'REQUEST' },
       { type: 'RESULT', result: 'limited' },
-      { type: 'ALBUM_CHECK', screenshotsAlbumAvailable: true },
+      { type: 'ALBUM_CHECK', screenshotsAlbumAvailable: true }
     );
     expect(final.limitedNoAlbum).toBe(false);
   });

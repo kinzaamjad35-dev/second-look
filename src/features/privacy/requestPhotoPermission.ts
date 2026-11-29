@@ -22,9 +22,7 @@ export interface MediaLibraryPermissionResult {
  * iOS can return `granted: true` with `accessPrivileges: 'limited'` —
  * that is the Limited Photos case (FR-1.4).
  */
-export function mapPermissionResult(
-  result: MediaLibraryPermissionResult,
-): PermissionResult {
+export function mapPermissionResult(result: MediaLibraryPermissionResult): PermissionResult {
   // iOS: granted + limited privileges → Limited Photos
   if (Platform.OS === 'ios' && result.accessPrivileges === 'limited') {
     return 'limited';

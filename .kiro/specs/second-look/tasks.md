@@ -18,8 +18,8 @@ Ordered MVP-first: a runnable Expo Go app exists after tasks 1–3; the web Demo
 
 ## Phase 3 — Rules, redaction, search
 
-- [ ] 9. **Rules engine** (FR-3): pure extractors — OTP, dates (chrono-node), prices (Rs/PKR/$/£/€), URLs, phones. Property tests: purity/totality.
-- [ ] 10. **Redactor** (FR-4.4): mask OTPs, 13–19 digit card-likes, CNIC, emails, phones. Property tests: no unmasked 6-digit OTP / card / CNIC in output; idempotent.
+- [x] 9. **Rules engine** (FR-3): pure extractors — OTP, dates (chrono-node), prices (Rs/PKR/$/£/€), URLs, phones. Property tests: purity/totality.
+- [x] 10. **Redactor** (FR-4.4): mask OTPs, 13–19 digit card-likes, CNIC, emails, phones. Property tests: no unmasked 6-digit OTP / card / CNIC in output; idempotent.
 - [ ] 11. **Search** (FR-5): SQLite FTS5 (or MiniSearch) over ocrText, title, reason, extracted fields; ranked results with match highlighting. Search screen + tests.
 
 ## Phase 4 — Smart sorting (opt-in)

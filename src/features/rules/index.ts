@@ -3,4 +3,6 @@
  * Detects: OTPs, dates, prices, URLs, phone numbers, dHash duplicates.
  * No device APIs — fully testable in Jest.
  */
-export {};
+export * from './extractors';
+export * from './duplicates';
+export { analyzeText, type RulesResult } from './analyze';

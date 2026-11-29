@@ -19,3 +19,5 @@ export {
   mapPermissionResult,
   type MediaLibraryPermissionResult,
 } from './requestPhotoPermission';
+
+export { redact, MASK } from './redact';

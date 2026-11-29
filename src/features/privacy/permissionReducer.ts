@@ -31,13 +31,7 @@
  *                 was reachable (drives limitedNoAlbum)
  */
 
-export type PermissionStatus =
-  | 'idle'
-  | 'requesting'
-  | 'granted'
-  | 'denied'
-  | 'limited'
-  | 'demo';
+export type PermissionStatus = 'idle' | 'requesting' | 'granted' | 'denied' | 'limited' | 'demo';
 
 export type PermissionResult = 'granted' | 'denied' | 'limited';
 
@@ -104,7 +98,7 @@ export function permissionView(state: PermissionReducerState): PermissionView {
  */
 export function permissionReducer(
   state: PermissionReducerState,
-  action: PermissionAction,
+  action: PermissionAction
 ): PermissionReducerState {
   switch (action.type) {
     case 'REQUEST':
