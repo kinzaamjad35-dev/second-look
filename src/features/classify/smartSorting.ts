@@ -42,7 +42,7 @@ export type SmartSortingStatus =
 
 /** Shots tried this app session (sorted or failed), so failures are not retried in a loop. */
 /** Batches of 4 sent at the same time (6 parallel tested fine against the API). */
-const PARALLEL_BATCHES = 5;
+const PARALLEL_BATCHES = 10;
 
 const attempted = new Set<string>();
 let sessionDone = 0;

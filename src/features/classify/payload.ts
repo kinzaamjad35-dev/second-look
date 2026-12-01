@@ -6,8 +6,8 @@
  */
 import type { Shot } from '@/src/features/library/types';
 
-export const MAX_EDGE = 1024;
-export const JPEG_QUALITY = 0.6;
+export const MAX_EDGE = 512;
+export const JPEG_QUALITY = 0.5;
 export const BATCH_SIZE = 4;
 /** Cap per scan so a big library is sorted over several runs. */
 export const MAX_PER_RUN = 40;
