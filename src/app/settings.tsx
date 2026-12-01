@@ -131,7 +131,8 @@ export default function SettingsScreen() {
           {isWeb
             ? 'Smart sorting works in the phone app.'
             : settings?.smartSortingEnabled
-              ? smartStatusText(scan.smartStatus, configured)
+              ? smartStatusText(scan.smartStatus, configured) +
+                (scan.smartDetail ? ` (${scan.smartDetail})` : '')
               : 'Nothing leaves your phone while this is off.'}
         </ThemedText>
       </Section>

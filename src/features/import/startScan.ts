@@ -77,12 +77,15 @@ export function runScanOnce(options?: ScanOptions): Promise<ScanResult | null> {
               status: 'active',
             }),
           now: () => new Date(),
-          onProgress: (p) =>
+          onProgress: (p) => {
             setScanState({
               imported: p.imported,
               failed: p.failed,
               version: getScanState().version + 1,
-            }),
+            });
+            // Start sorting while the import is still going (joins the running pass).
+            void runSmartSortingOnce();
+          },
           isCancelled: () => cancelled,
         },
         { full: options?.full }

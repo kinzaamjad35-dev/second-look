@@ -9,6 +9,11 @@ export interface ScanState {
   lastError?: string;
   /** Smart sorting status for the Settings screen (see classify/smartSorting.ts). */
   smartStatus?: string;
+  /** Short reason Smart sorting stopped (debug aid, no image data). */
+  smartDetail?: string;
+  /** Shots sorted (or tried) this session, and shots still waiting. */
+  smartDone?: number;
+  smartLeft?: number;
   /** Bumps every time new rows may be in SQLite. */
   version: number;
 }

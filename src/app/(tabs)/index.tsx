@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/src/components/ThemedText';
+import { SortCard } from '@/src/features/classify/SortCard';
 import { ShotCard } from '@/src/features/library/ShotCard';
 import { runScanOnce } from '@/src/features/import';
 import { useScanState } from '@/src/features/import/useScanState';
@@ -97,11 +98,7 @@ function ListHeader({
           })}
         </View>
       ) : null}
-      {unsortedHint && mode === 'category' ? (
-        <ThemedText type="caption" style={styles.hint}>
-          Turn on Smart sorting (gear icon) to file these into deals, events, places and more.
-        </ThemedText>
-      ) : null}
+      {!isDemo ? <SortCard /> : null}
     </View>
   );
 }

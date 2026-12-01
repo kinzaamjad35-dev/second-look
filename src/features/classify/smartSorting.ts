@@ -9,11 +9,12 @@ import * as MediaLibrary from 'expo-media-library/legacy';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { Platform } from 'react-native';
 
-import { applyShotPatch, getAllShots, getSettings, initDb } from '@/src/db';
+import { applyShotPatch, getAllShots, getSettings, initDb, updateSettings } from '@/src/db';
 import { getScanState, setScanState } from '@/src/features/import/scanEvents';
 
+import * as classifyClient from './client';
 import { apiBaseUrl, classifyRemote } from './client';
-import { JPEG_QUALITY, MAX_EDGE, targetSize } from './payload';
+import { JPEG_QUALITY, MAX_EDGE, selectPending, targetSize } from './payload';
 import { runSmartSorting, type SortResult } from './runner';
 
 let inFlight: Promise<SortResult | null> | null = null;
@@ -39,10 +40,51 @@ async function prepareImage(shot: {
 export type SmartSortingStatus =
   'off' | 'not-configured' | 'idle' | 'running' | 'done' | 'rate-limited' | 'offline-or-error';
 
-/** Run one Smart sorting pass (or join the running one). Never throws. */
+/** Shots tried this app session (sorted or failed), so failures are not retried in a loop. */
+const attempted = new Set<string>();
+let sessionDone = 0;
+let cancelRequested = false;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function listUntried() {
+  return (await getAllShots()).filter((s) => !attempted.has(s.id));
+}
+
+/** Publish done / left counts for the progress card. Never throws. */
+async function publishProgress(): Promise<number> {
+  try {
+    const left = selectPending(await listUntried(), Number.MAX_SAFE_INTEGER).length;
+    setScanState({ smartDone: sessionDone, smartLeft: left, version: getScanState().version + 1 });
+    return left;
+  } catch {
+    return 0;
+  }
+}
+
+/** Ask the running pass to stop after the current batch (Pause). */
+export function stopSmartSorting(): void {
+  cancelRequested = true;
+}
+
+/** Turn AI sorting on (consent given on the onboarding screen). Never throws. */
+export async function enableAiSorting(): Promise<void> {
+  try {
+    await initDb();
+    await updateSettings({ smartSortingEnabled: true, smartSortingNoticeSeen: true });
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Run Smart sorting until nothing is left (or join the running pass).
+ * Busy / offline: waits and retries a few times before giving up. Never throws.
+ */
 export function runSmartSortingOnce(): Promise<SortResult | null> {
   if (Platform.OS === 'web') return Promise.resolve(null);
   if (inFlight) return inFlight;
+  cancelRequested = false;
 
   inFlight = (async () => {
     try {
@@ -57,26 +99,61 @@ export function runSmartSortingOnce(): Promise<SortResult | null> {
         setScanState({ smartStatus: 'not-configured' });
         return null;
       }
-      setScanState({ smartStatus: 'running' });
-      const result = await runSmartSorting({
-        listShots: getAllShots,
-        prepare: prepareImage,
-        classify: (uris) => classifyRemote(base, uris),
-        save: applyShotPatch,
-        onBatchSaved: () => setScanState({ version: getScanState().version + 1 }),
-      });
+      setScanState({ smartStatus: 'running', smartDetail: undefined });
+      await publishProgress();
+
+      let last: SortResult | null = null;
+      let retries = 0;
+      for (let round = 0; round < 200; round++) {
+        if (cancelRequested) break;
+        const result = await runSmartSorting({
+          listShots: listUntried,
+          prepare: prepareImage,
+          classify: (uris) => classifyRemote(base, uris),
+          save: async (id, patch) => {
+            attempted.add(id);
+            sessionDone++;
+            await applyShotPatch(id, patch);
+          },
+          isCancelled: () => cancelRequested,
+          onBatchSaved: () => {
+            void publishProgress();
+          },
+        });
+        last = result;
+        if (result.stoppedBy === 'rate-limited' || result.stoppedBy === 'error') {
+          if (retries >= 5) break;
+          retries++;
+          setScanState({
+            smartDetail: result.stoppedBy === 'error' ? classifyClient.lastClassifyError : undefined,
+          });
+          await sleep(result.stoppedBy === 'rate-limited' ? 20000 : 5000);
+          continue;
+        }
+        retries = 0;
+        if (result.stoppedBy === 'cancelled' || result.eligible === 0) break;
+      }
+      const left = await publishProgress();
       setScanState({
-        smartStatus:
-          result.stoppedBy === 'rate-limited'
-            ? 'rate-limited'
-            : result.stoppedBy === 'error'
-              ? 'offline-or-error'
-              : 'done',
+        smartStatus: cancelRequested
+          ? 'idle'
+          : left === 0
+            ? 'done'
+            : last?.stoppedBy === 'rate-limited'
+              ? 'rate-limited'
+              : 'offline-or-error',
+        smartDetail:
+          !cancelRequested && left > 0 && last?.stoppedBy === 'error'
+            ? classifyClient.lastClassifyError
+            : undefined,
         version: getScanState().version + 1,
       });
-      return result;
-    } catch {
-      setScanState({ smartStatus: 'offline-or-error' });
+      return last;
+    } catch (e) {
+      setScanState({
+        smartStatus: 'offline-or-error',
+        smartDetail: e instanceof Error ? e.message : String(e),
+      });
       return null;
     } finally {
       inFlight = null;

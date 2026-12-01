@@ -18,6 +18,9 @@ export function apiBaseUrl(
   return raw ? raw.replace(/\/+$/, '') : undefined;
 }
 
+/** Last failure reason, shown in Settings to help debugging. No image data. */
+export let lastClassifyError: string | undefined;
+
 export async function classifyRemote(
   baseUrl: string,
   imageUris: string[],
@@ -33,10 +36,14 @@ export async function classifyRemote(
     if (res.status === 400) return { kind: 'bad-request' };
     if (res.status === 413) return { kind: 'too-large' };
     if (res.status === 429) return { kind: 'rate-limited' };
-    if (!res.ok) return { kind: 'error' };
+    if (!res.ok) {
+      lastClassifyError = `HTTP ${res.status}`;
+      return { kind: 'error' };
+    }
     const data = (await res.json()) as { results?: Array<AiItem | null> };
     return { kind: 'ok', results: Array.isArray(data.results) ? data.results : [] };
-  } catch {
+  } catch (e) {
+    lastClassifyError = e instanceof Error ? e.message : String(e);
     return { kind: 'error' }; // offline etc.
   }
 }

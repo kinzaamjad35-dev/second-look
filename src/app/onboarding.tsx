@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DeniedPermissionGate, LimitedPermissionGate } from '@/src/components/PermissionGate';
 import { ThemedText } from '@/src/components/ThemedText';
 import { Tombstone } from '@/src/components/Tombstone';
+import { enableAiSorting } from '@/src/features/classify/smartSorting';
 import { startScan } from '@/src/features/import';
 import { hasScreenshotAlbum } from '@/src/features/import/mediaLibrary';
 import { completeOnboarding } from '@/src/features/privacy/bootstrap';
@@ -42,7 +43,8 @@ export default function OnboardingScreen() {
   useEffect(() => {
     if (view !== 'scan') return;
     // The scan keeps running after this screen unmounts (no cancel on cleanup).
-    startScan();
+    // Granting photo access also turns on AI sorting (explained on this screen).
+    void enableAiSorting().finally(() => startScan());
     void completeOnboarding('library');
     router.replace('/(tabs)');
   }, [view, router]);
@@ -58,7 +60,7 @@ export default function OnboardingScreen() {
         if (!active) return;
         dispatch({ type: 'ALBUM_CHECK', screenshotsAlbumAvailable: available });
         if (available) {
-          startScan();
+          void enableAiSorting().finally(() => startScan());
           void completeOnboarding('library');
           router.replace('/(tabs)');
         }
@@ -199,7 +201,7 @@ export default function OnboardingScreen() {
           </Pressable>
 
           <ThemedText type="caption" style={styles.permNote}>
-            Photo access is used only to find your screenshots. Originals stay in your camera roll.
+            Photo access lets Second Look find your screenshots and sort them with AI: a small, shrunk copy of each is read and not stored. Originals stay in your camera roll. You can pause AI sorting any time.
           </ThemedText>
         </View>
       </SafeAreaView>
