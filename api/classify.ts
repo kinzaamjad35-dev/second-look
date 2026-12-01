@@ -21,7 +21,7 @@ export async function POST(request: Request): Promise<Response> {
     );
     images = await Promise.all(
       files.map(async (f) => ({
-        mimeType: f.type || 'image/jpeg',
+        mimeType: f.type && f.type.startsWith('image/') ? f.type : 'image/jpeg',
         bytes: new Uint8Array(await f.arrayBuffer()),
       }))
     );

@@ -2,6 +2,8 @@
  * HTTP client for POST {API}/api/classify (task 13). Only a downscaled JPEG
  * leaves the device, and only when Smart sorting is on.
  */
+import { File } from 'expo-file-system';
+
 import type { ClassifyOutcome } from './runner';
 import type { AiItem } from './merge';
 
@@ -30,7 +32,13 @@ export async function classifyRemote(
     const form = new FormData();
     imageUris.forEach((uri, i) => {
       // React Native's FormData accepts { uri, name, type } for local files.
-      form.append('images', { uri, name: `shot-${i}.jpg`, type: 'image/jpeg' } as unknown as Blob);
+      // Expo SDK 58 fetch needs a real Blob: expo-file-system's File is one.
+      try {
+        form.append('images', new File(uri) as unknown as Blob, `shot-${i}.jpg`);
+      } catch {
+        // tests / older React Native: plain { uri } part
+        form.append('images', { uri, name: `shot-${i}.jpg`, type: 'image/jpeg' } as unknown as Blob);
+      }
     });
     const res = await fetchFn(`${baseUrl}/api/classify`, { method: 'POST', body: form });
     if (res.status === 400) return { kind: 'bad-request' };
