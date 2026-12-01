@@ -11,7 +11,7 @@ import { z } from 'zod';
 export const MAX_IMAGES = 4;
 /** Vercel serverless request bodies are capped at ~4.5 MB. */
 export const MAX_TOTAL_BYTES = 4_000_000;
-export const GEMINI_MODEL = 'gemini-2.5-flash-lite';
+export const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 export const CATEGORIES = ['deal', 'event', 'place', 'recipe', 'receipt', 'note', 'junk'] as const;
 
