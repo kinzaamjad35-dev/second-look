@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef } from 'react';
 import { AppState, View } from 'react-native';
 
+import { runSmartSortingOnce } from '@/src/features/classify/smartSorting';
 import { getGateState } from '@/src/features/privacy/appGate';
 import { bootstrapApp, onAppForeground } from '@/src/features/privacy/bootstrap';
 import { useGate } from '@/src/features/privacy/useGate';
@@ -36,6 +37,8 @@ export default function RootLayout() {
       if (prev !== 'active' && next === 'active') {
         const g = getGateState();
         if (g.status === 'ready') void onAppForeground(g.route);
+        // Pick AI sorting straight back up (no-op if off or already running).
+        void runSmartSortingOnce();
       }
       prev = next;
     });

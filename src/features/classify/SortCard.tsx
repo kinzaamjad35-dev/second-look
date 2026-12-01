@@ -3,6 +3,7 @@
  * Shows live progress (percent, done, left) and a large Sort now / Pause button.
  */
 import { Ionicons } from '@expo/vector-icons';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
@@ -31,6 +32,16 @@ export function SortCard() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- initial async load
     void reload();
   }, [reload, scan.smartStatus]);
+
+  // Keep the screen awake while sorting, so iOS does not pause the app mid-run.
+  const isRunning = scan.smartStatus === 'running';
+  useEffect(() => {
+    if (Platform.OS === 'web' || !isRunning) return;
+    void activateKeepAwakeAsync('smart-sorting').catch(() => {});
+    return () => {
+      void Promise.resolve(deactivateKeepAwake('smart-sorting')).catch(() => {});
+    };
+  }, [isRunning]);
 
   if (Platform.OS === 'web' || enabled === null) return null;
 
