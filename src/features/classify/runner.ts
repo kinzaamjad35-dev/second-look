@@ -37,7 +37,11 @@ export interface SortResult {
   eligible: number;
 }
 
-export async function runSmartSorting(deps: SortDeps, limit?: number): Promise<SortResult> {
+export async function runSmartSorting(
+  deps: SortDeps,
+  limit?: number,
+  concurrency = 1
+): Promise<SortResult> {
   const now = () => deps.now?.() ?? new Date();
   const pending = selectPending(await deps.listShots(), limit);
   const result: SortResult = { sorted: 0, failed: 0, stoppedBy: null, eligible: pending.length };
@@ -47,12 +51,10 @@ export async function runSmartSorting(deps: SortDeps, limit?: number): Promise<S
     await deps.save(shot.id, mergeResult(shot, null, now()));
   };
 
-  for (const batch of chunk(pending, BATCH_SIZE)) {
-    if (deps.isCancelled?.()) {
-      result.stoppedBy = 'cancelled';
-      break;
-    }
+  const queue = chunk(pending, BATCH_SIZE);
 
+  /** Process one batch. Returns false when the whole run must stop. */
+  const processBatch = async (batch: Shot[]): Promise<boolean> => {
     // Prepare images; a shot we cannot read is failed on its own.
     const ready: Array<{ shot: Shot; uri: string }> = [];
     for (const shot of batch) {
@@ -62,7 +64,7 @@ export async function runSmartSorting(deps: SortDeps, limit?: number): Promise<S
         await markFailed(shot);
       }
     }
-    if (ready.length === 0) continue;
+    if (ready.length === 0) return true;
 
     let outcome = await deps.classify(ready.map((r) => r.uri));
 
@@ -81,8 +83,8 @@ export async function runSmartSorting(deps: SortDeps, limit?: number): Promise<S
     }
 
     if (outcome.kind === 'rate-limited' || outcome.kind === 'error') {
-      result.stoppedBy = outcome.kind;
-      break; // rules-only fallback: leave the rest pending, retry next scan
+      result.stoppedBy ??= outcome.kind;
+      return false; // rules-only fallback: leave the rest pending, retry next scan
     }
 
     const results = outcome.kind === 'ok' ? outcome.results : [];
@@ -93,7 +95,22 @@ export async function runSmartSorting(deps: SortDeps, limit?: number): Promise<S
       else result.failed++;
     }
     deps.onBatchSaved?.();
-  }
+    return true;
+  };
+
+  // Worker pool: up to `concurrency` batches in flight, newest shots first.
+  const worker = async () => {
+    while (queue.length > 0 && result.stoppedBy === null) {
+      if (deps.isCancelled?.()) {
+        result.stoppedBy = 'cancelled';
+        return;
+      }
+      const batch = queue.shift();
+      if (!batch) return;
+      if (!(await processBatch(batch))) return;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, concurrency) }, worker));
 
   return result;
 }

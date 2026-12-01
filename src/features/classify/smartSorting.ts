@@ -41,6 +41,9 @@ export type SmartSortingStatus =
   'off' | 'not-configured' | 'idle' | 'running' | 'done' | 'rate-limited' | 'offline-or-error';
 
 /** Shots tried this app session (sorted or failed), so failures are not retried in a loop. */
+/** Batches of 4 sent at the same time (6 parallel tested fine against the API). */
+const PARALLEL_BATCHES = 5;
+
 const attempted = new Set<string>();
 let sessionDone = 0;
 let cancelRequested = false;
@@ -119,7 +122,7 @@ export function runSmartSortingOnce(): Promise<SortResult | null> {
           onBatchSaved: () => {
             void publishProgress();
           },
-        });
+        }, 100, PARALLEL_BATCHES);
         last = result;
         if (result.stoppedBy === 'rate-limited' || result.stoppedBy === 'error') {
           if (retries >= 5) break;
