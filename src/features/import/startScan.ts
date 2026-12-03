@@ -27,7 +27,9 @@ import { syncRemindersOnce } from '@/src/features/notifications/native';
 
 import { backfillAndMarkDuplicates } from './dedupe';
 
-import { scanScreenshots } from './mediaLibrary';
+import { shouldOfferManualPickup } from './manualFallback';
+import { hasScreenshotAlbum, scanScreenshots } from './mediaLibrary';
+import type { ScanPlatform } from './screenshotDetection';
 import { runScan, type ScanResult } from './runScan';
 import { getScanState, setScanState } from './scanEvents';
 import { computeDHash, createThumbnail, thumbUri } from './thumbnail';
@@ -45,6 +47,12 @@ export type ScanOptions = {
 };
 
 let inFlight: Promise<ScanResult | null> | null = null;
+
+/** Scan platform for the fallback decision (mirrors mediaLibrary's). */
+function currentPlatform(): ScanPlatform {
+  if (Platform.OS === 'ios' || Platform.OS === 'android') return Platform.OS;
+  return 'web';
+}
 
 /** Run a scan (or join the one already running). Never throws. */
 export function runScanOnce(options?: ScanOptions): Promise<ScanResult | null> {
@@ -81,6 +89,7 @@ export function runScanOnce(options?: ScanOptions): Promise<ScanResult | null> {
             setScanState({
               imported: p.imported,
               failed: p.failed,
+              failures: [...p.failures],
               version: getScanState().version + 1,
             });
             // Start sorting while the import is still going (joins the running pass).
@@ -108,6 +117,27 @@ export function runScanOnce(options?: ScanOptions): Promise<ScanResult | null> {
       await runSmartSortingOnce();
       // Keep reminders in step with the library (also cancels for done/buried).
       await syncRemindersOnce();
+      // FR-2.5: offer the manual picker when the scan found nothing and the
+      // library is still empty (e.g. Android devices with no album detected).
+      const libraryCount = (await getShotHashRows()).length;
+      const albumFound = await hasScreenshotAlbum().catch(() => null);
+      const needsFallback =
+        result.imported + result.skipped + result.failed === 0 &&
+        libraryCount === 0 &&
+        shouldOfferManualPickup({
+          platform: currentPlatform(),
+          albumFound,
+          assetsFound: 0,
+          libraryCount,
+        });
+      if (!needsFallback) setScanState({ needsFallback: false });
+      else setScanState({ needsFallback: true, version: getScanState().version + 1 });
+      if (result.failures.length > 0) {
+        setScanState({
+          failures: [...result.failures],
+          version: getScanState().version + 1,
+        });
+      }
       return result;
     } catch (e) {
       setScanState({ lastError: e instanceof Error ? e.message : String(e) });

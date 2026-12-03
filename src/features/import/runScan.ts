@@ -4,6 +4,7 @@
  * Dependencies are injected so the loop is unit-testable without native modules.
  * startScan.ts wires the real expo-media-library / image-manipulator / SQLite deps.
  */
+import { describeError, type FileFailure } from './importErrors';
 import { nextLastScanAt, shotIdForAsset } from './screenshotDetection';
 import type { MediaAsset } from './mediaLibrary';
 
@@ -42,6 +43,8 @@ export interface ScanProgress {
   imported: number;
   skipped: number;
   failed: number;
+  /** Per-file failures (fileName + reason + stage); never silently dropped. */
+  failures: FileFailure[];
 }
 
 export interface ScanResult extends ScanProgress {
@@ -90,7 +93,7 @@ export async function runScan(
   const batchSize = options.batchSize ?? 200;
   const maxBatches = options.maxBatches ?? 50;
   let lastScanAt = options.full ? null : await deps.getLastScanAt();
-  const progress: ScanProgress = { imported: 0, skipped: 0, failed: 0 };
+  const progress: ScanProgress = { imported: 0, skipped: 0, failed: 0, failures: [] };
 
   for (let batch = 0; batch < maxBatches; batch++) {
     if (deps.isCancelled?.()) break;
@@ -99,18 +102,27 @@ export async function runScan(
 
     for (const asset of assets) {
       if (deps.isCancelled?.()) break;
+      let stage: FileFailure['stage'] = 'thumbnail';
       try {
         if (await deps.exists(asset.id)) {
           progress.skipped++;
           continue;
         }
         const thumbPath = await deps.makeThumbnail(asset);
+        stage = 'hash';
         const dHash = await settle(() => deps.hash?.(thumbPath), '');
+        stage = 'size';
         const fileSize = await settle(() => deps.fileSize?.(asset), 0);
+        stage = 'database';
         await deps.upsert(rowForAsset(asset, thumbPath, deps.now(), { dHash, fileSize }));
         progress.imported++;
-      } catch {
+      } catch (e) {
         progress.failed++;
+        progress.failures.push({
+          fileName: asset.filename,
+          reason: describeError(e),
+          stage,
+        });
       }
     }
 

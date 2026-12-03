@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 
+import { ActionBar } from '@/src/components/ActionBar';
 import { ThemedText } from '@/src/components/ThemedText';
 import { getShotById } from '@/src/db';
 import { thumbUri } from '@/src/features/import/thumbnail';
@@ -52,6 +53,12 @@ function Fact({ label, value }: { label: string; value: string }) {
 export default function ShotDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { shot, loading } = useShot(id);
+  const [overrideState, setOverrideState] = useState<{
+    id: string;
+    status: Shot['status'];
+  } | null>(null);
+  const statusOverride =
+    overrideState && overrideState.id === shot?.id ? overrideState.status : null;
 
   if (!shot) {
     return (
@@ -106,8 +113,17 @@ export default function ShotDetailScreen() {
           label="Dimensions"
           value={shot.width > 0 && shot.height > 0 ? `${shot.width} × ${shot.height}` : 'unknown'}
         />
-        <Fact label="Status" value={shot.status} />
+        <Fact
+          label="Status"
+          value={statusOverride ?? shot.status}
+        />
       </View>
+
+      <ActionBar
+        key={shot.id}
+        shot={shot}
+        onStatus={(next) => setOverrideState({ id: shot.id, status: next })}
+      />
     </ScrollView>
   );
 }

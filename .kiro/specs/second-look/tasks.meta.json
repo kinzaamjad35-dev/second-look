@@ -60,6 +60,37 @@
         "chatSessionId": "sess_abe32308-e837-441d-a1d7-ab7f5054002b",
         "timestamp": 1795697533548
       }
+    ],
+    "12. **`/api/classify` Vercel function**: Zod validation, GEMINI_API_KEY server-env only, Gemini vision + JSON response schema, batch ≤ 4, no storage/logging; 400/413/429/500 handling. **Deploy the API to Vercel in this task.** *(Code + tests done outside Kiro; the Vercel deploy still needs Kinza's Vercel login and GEMINI_API_KEY.)*": [
+      {
+        "executionId": "c4db6360-16dc-4979-aa4a-bdaa1ee10836",
+        "chatSessionId": "sess_57f445c8-7038-4b81-ae23-47447bb23e33",
+        "timestamp": 1796106191420
+      }
+    ],
+    "18. **One-tap actions** (FR-9): Maps deep link, copy redacted text, open link, calendar (expo-calendar native / .ics+VALARM web, with permission fallbacks), mark done, bury. .ics property test (parses; DTSTART before trigger).": [
+      {
+        "executionId": "c4db6360-16dc-4979-aa4a-bdaa1ee10836",
+        "chatSessionId": "sess_57f445c8-7038-4b81-ae23-47447bb23e33",
+        "timestamp": 1796106191484
+      },
+      {
+        "executionId": "c4db6360-16dc-4979-aa4a-bdaa1ee10836",
+        "chatSessionId": "sess_57f445c8-7038-4b81-ae23-47447bb23e33",
+        "timestamp": 1796106831197
+      }
+    ],
+    "7. **Import fallback + error states**: manual \"pick screenshots\" picker when album detection finds nothing; per-file error surfacing.": [
+      {
+        "executionId": "866eafdd-4b1f-4767-85ce-604e37fbc606",
+        "chatSessionId": "sess_ccd34ccb-8276-425a-8fe7-97f25b729d29",
+        "timestamp": 1796108819263
+      },
+      {
+        "executionId": "866eafdd-4b1f-4767-85ce-604e37fbc606",
+        "chatSessionId": "sess_ccd34ccb-8276-425a-8fe7-97f25b729d29",
+        "timestamp": 1796109527009
+      }
     ]
   }
 }

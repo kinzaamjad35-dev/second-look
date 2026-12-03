@@ -13,5 +13,12 @@ Resurrecting the "read it later" app for screenshots: AI works out why you saved
 ### Library
 - Grid of shot cards from bundled demo data; thumbnail, title/reason placeholder, status badge.
 
+### One-tap Actions (FR-9)
+- **Open in Maps** — keyless Google Maps deep link (`google.com/maps/search/?api=1&query=…`) built from the shot's place, address or title.
+- **Copy text** — copies the OCR text, always run through the redactor first (no OTPs, card numbers or CNICs reach the clipboard).
+- **Open link** — opens the first URL found in the shot.
+- **Add to calendar** — native: expo-calendar with permission request and denied handling; web: .ics download with a VALARM matching your reminder lead.
+- **Mark done / Bury** — sets status immediately and resyncs reminders, so done or buried shots never carry a pending notification.
+
 ## Tech
 Expo SDK 58 · Expo Router · TypeScript strict · Expo Go compatible · SQLite · Gemini (server-side only)

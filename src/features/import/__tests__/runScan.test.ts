@@ -106,6 +106,24 @@ describe('runScan', () => {
     const res = await runScan(deps);
     expect(res).toMatchObject({ imported: 2, failed: 1 });
     expect(db.has('asset_asset-2')).toBe(false);
+    // Per-file failure is recorded with fileName + reason (never silent).
+    expect(res.failures).toHaveLength(1);
+    expect(res.failures[0]).toMatchObject({
+      fileName: 'IMG_2.PNG',
+      reason: 'thumb failed',
+      stage: 'thumbnail',
+    });
+  });
+
+  it('tags a database-stage failure when the upsert throws', async () => {
+    const { deps } = fakeDeps([1, 2].map(mkAsset));
+    deps.upsert = async () => {
+      throw new Error('sqlite locked');
+    };
+    const res = await runScan(deps);
+    expect(res.failed).toBe(2);
+    expect(res.failures.every((f) => f.stage === 'database')).toBe(true);
+    expect(res.failures[0].reason).toBe('sqlite locked');
   });
 
   it('stops when cancelled', async () => {
