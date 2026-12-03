@@ -91,6 +91,18 @@
         "chatSessionId": "sess_ccd34ccb-8276-425a-8fe7-97f25b729d29",
         "timestamp": 1796109527009
       }
+    ],
+    "11. **Search** (FR-5): SQLite FTS5 (or MiniSearch) over ocrText, title, reason, extracted fields; ranked results with match highlighting. Search screen + tests.": [
+      {
+        "executionId": "846158be-e400-4d0c-81fc-76083a68ace3",
+        "chatSessionId": "sess_10772405-7c91-4702-ac3a-386cc0014660",
+        "timestamp": 1796312848302
+      },
+      {
+        "executionId": "846158be-e400-4d0c-81fc-76083a68ace3",
+        "chatSessionId": "sess_10772405-7c91-4702-ac3a-386cc0014660",
+        "timestamp": 1796312983969
+      }
     ]
   }
 }
